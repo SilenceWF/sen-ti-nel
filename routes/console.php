@@ -2,6 +2,9 @@
 
 use Illuminate\Support\Facades\Schedule;
 
+// Today's orders, ready before anyone asks (does nothing until the ERP is connected).
+Schedule::command('orders:refresh')->everyTwoMinutes()->withoutOverlapping(10);
+
 // Retention periods (docs/PRIVACY.md).
 Schedule::command('privacy:prune')->dailyAt('01:45')->withoutOverlapping();
 

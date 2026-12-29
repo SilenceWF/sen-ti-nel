@@ -86,6 +86,17 @@ echo '* * * * * www-data cd /var/www/sen-ti-nel && php artisan schedule:run >/de
   `MICROSOFT_*` lines of `.env`, then set `ENABLE_LOCAL_AUTH=false`.
 - Back up `database/database.sqlite` and `.env`.
 
+## Updating
+
+Pack as in step 1 and add `--exclude=sen-ti-nel/storage`, then on the server:
+
+```bash
+sudo tar -xzf /tmp/sen-ti-nel.tar.gz -C /var/www
+sudo sh /var/www/sen-ti-nel/scripts/update.sh
+```
+
+The version at the foot of each page shows what is running.
+
 ## History from the old loading screen
 
 Export its tables `order_info_table` and `production_table` as CSV, copy them to the server, then:

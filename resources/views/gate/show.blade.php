@@ -1,9 +1,9 @@
 @extends('layouts.app', ['title' => __('gate.nav.gate').' · '.$site->name])
 
 @section('content')
-<div class="flex flex-wrap items-center justify-between gap-3">
+<div class="flex flex-wrap items-center gap-3">
     <h1 class="text-2xl">{{ $site->name }} · {{ local_date($day) }}</h1>
-    <form method="GET" x-data @change="$el.submit()" class="print:hidden">
+    <form method="GET" x-data @change="$el.submit()" class="ms-auto print:hidden">
         <input type="hidden" name="tab" value="{{ $tab }}">
         <input type="date" name="date" value="{{ $day->toDateString() }}" class="field !w-auto" aria-label="{{ __('gate.date') }}">
     </form>
@@ -17,7 +17,6 @@
 </div>
 
 @error('plate')<p class="mt-3 rounded-xl bg-bad/10 p-3 font-semibold text-bad" role="alert">{{ $message }}</p>@enderror
-@if ($feedOn && ! $feedOk)<p class="mt-3 rounded-xl bg-bad/10 p-3 font-semibold text-bad" role="alert">{{ __('gate.feed_down') }}</p>@endif
 
 <section class="card mt-4 print:hidden">
     <form method="GET" action="{{ route('gate') }}" class="flex flex-wrap gap-2">
@@ -54,6 +53,10 @@
     @endif
 </section>
 
+<div id="live" data-refresh="{{ route('gate.refresh') }}" data-date="{{ $day->toDateString() }}">
+@if ($feedFailed)
+    <p class="mt-4 rounded-xl bg-bad/10 p-3 font-semibold text-bad print:hidden" role="alert">{{ __('gate.feed_down') }}@if ($copiedAt) {{ __('gate.copy_from', ['time' => local_dt($copiedAt, 'd/m H:i')]) }}@endif</p>
+@endif
 @include('gate._list')
 
 <div class="mt-6 grid gap-4 lg:grid-cols-2 print:hidden">
@@ -70,14 +73,5 @@
     <h2 class="text-xl">{{ __('gate.recent') }}</h2>
     @include('log._table', ['visits' => $recent, 'withSite' => false])
 </section>
+</div>
 @endsection
-
-@push('scripts')
-<script>
-    setInterval(() => {
-        const busy = document.activeElement?.matches('input:not([name=plate]), select, textarea')
-            || [...document.querySelectorAll('input[type=text], input:not([type])')].some(i => i.value !== i.defaultValue);
-        if (! busy && ! document.hidden && ! document.querySelector('input[name="orders[]"]:checked')) location.reload();
-    }, 90000);
-</script>
-@endpush

@@ -8,7 +8,7 @@
         <form method="GET" x-data @change="$el.submit()" class="ms-2">
             <input type="hidden" name="tab" value="city">
             @unless ($isToday)<input type="hidden" name="date" value="{{ $day->toDateString() }}">@endunless
-            <select name="route" class="field !w-auto !py-1" aria-label="{{ __('gate.filter') }}">
+            <select name="route" class="field !w-48 !py-1" aria-label="{{ __('gate.filter') }}">
                 <option value="">{{ __('gate.no_filter') }}</option>
                 @foreach ($routes as $r)<option value="{{ $r }}" @selected($route === $r)>{{ $r }}</option>@endforeach
                 <option value="-" @selected($route === '-')>{{ __('gate.no_route') }}</option>
@@ -109,7 +109,15 @@
                     <td>{{ $o->document_no }}</td>
                 </tr>
             @empty
-                <tr><td colspan="{{ count($columns) }}" class="text-muted">{{ __($feedOn ? 'gate.no_orders' : 'gate.no_feed') }}</td></tr>
+                @if ($feedDue)
+                    {{-- Nothing copied yet for this day: rows take shape while the ERP answers. --}}
+                    @for ($i = 0; $i < 6; $i++)
+                        <tr aria-hidden="true">@foreach ($columns as $h)<td><span class="skeleton"></span></td>@endforeach</tr>
+                    @endfor
+                    <tr class="sr-only"><td colspan="{{ count($columns) }}">{{ __('gate.loading') }}</td></tr>
+                @else
+                    <tr><td colspan="{{ count($columns) }}" class="text-muted">{{ __($feedOn ? ($isToday ? 'gate.no_orders' : 'gate.no_orders_day') : 'gate.no_feed') }}</td></tr>
+                @endif
             @endforelse
         </tbody>
     </table>

@@ -42,11 +42,33 @@ class OrderFeedTest extends TestCase
             ['id' => '2', 'code' => 'B', 'plate' => '', 'day' => '2000-01-01 10:00:00'],
         ]);
 
-        $this->assertTrue(app(OrderFeed::class)->refresh($day, true));
+        $this->assertSame('ok', app(OrderFeed::class)->refresh($day, true));
         $this->assertSame(['ABC 1'], Order::pluck('plate')->all());
 
         file_put_contents($this->yaml, "orders: |\n  SELECT id AS ref FROM missing WHERE d BETWEEN :from AND :to\n");
-        $this->assertFalse(app(OrderFeed::class)->refresh($day, true));
+        $this->assertSame('failed', app(OrderFeed::class)->refresh($day, true));
+        $this->assertSame(1, Order::count());
+    }
+
+    public function test_an_empty_answer_does_not_wipe_a_day_that_had_orders(): void
+    {
+        $day = today_local();
+        DB::connection('fake')->table('o')->insert(['id' => '1', 'code' => 'A', 'plate' => '', 'day' => $day->toDateString().' 10:00:00']);
+        app(OrderFeed::class)->refresh($day, true);
+        DB::connection('fake')->table('o')->delete();
+
+        $this->assertSame('failed', app(OrderFeed::class)->refresh($day, true));
+        $this->assertSame(1, Order::count());
+    }
+
+    public function test_the_page_opens_from_the_copy_and_the_erp_is_asked_after(): void
+    {
+        DB::connection('fake')->table('o')->insert(['id' => '1', 'code' => 'ORDER-A', 'plate' => '', 'day' => today_local()->toDateString().' 10:00:00']);
+        $guard = $this->person('guard');
+
+        $this->actingAs($guard)->get('/gate?tab=city')->assertOk()->assertSee('class="skeleton"', false);
+        $this->assertSame(0, Order::count());
+        $this->actingAs($guard)->postJson('/gate/refresh', ['date' => today_local()->toDateString()])->assertExactJson(['state' => 'ok']);
         $this->assertSame(1, Order::count());
     }
 

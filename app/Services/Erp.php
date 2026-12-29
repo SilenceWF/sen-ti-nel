@@ -83,8 +83,13 @@ class Erp
             if (config('erp.driver') === 'dblib') {
                 $st = $this->pdo()->prepare($sql);
                 $st->execute($bindings);
+                $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+                // FreeTDS can stop half way (a timeout, a bad value) without throwing.
+                if (! in_array($st->errorCode(), [null, '00000'], true)) {
+                    throw new RuntimeException('The answer was cut short: '.implode(' ', $st->errorInfo()));
+                }
 
-                return $st->fetchAll(PDO::FETCH_ASSOC);
+                return $rows;
             }
             $name = 'erp';
             config(['database.connections.'.$name => $this->connection()]);

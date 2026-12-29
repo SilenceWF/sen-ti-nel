@@ -22,6 +22,7 @@ class ErpTest extends Command
         }
         $day = Carbon::parse($this->argument('date') ?? today_local());
         $date = $day->toDateString();
+        $started = microtime(true);
         try {
             $rows = $erp->select($erp->ordersQuery(), $erp->dayBounds($day), true);
         } catch (RuntimeException $e) {
@@ -29,7 +30,7 @@ class ErpTest extends Command
 
             return self::FAILURE;
         }
-        $this->info(count($rows)." row(s) for {$date}.");
+        $this->info(count($rows)." row(s) for {$date} in ".round(microtime(true) - $started, 1).' s.');
         if ($rows) {
             $columns = array_keys(array_change_key_case((array) $rows[0]));
             $this->line('Columns: '.implode(', ', $columns));

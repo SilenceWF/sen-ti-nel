@@ -17,6 +17,8 @@ return [
 
     // The product name shown in emails and on the setup page (the repository is "sen-ti-nel").
     'product' => 'SenTiNel',
+    // Shown at the foot of every page, to tell which build a server runs.
+    'version' => '0.3',
 
     /*
     |--------------------------------------------------------------------------

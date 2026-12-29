@@ -106,4 +106,7 @@ return [
         'group_city' => 'Customer premises',
         'group_agency' => 'Freight agencies',
     ],
+    'loading' => 'Loading…',
+    'no_orders_day' => 'No orders for this day.',
+    'copy_from' => 'Copy from :time.',
 ];

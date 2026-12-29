@@ -30,9 +30,8 @@ class GateController extends Controller
             return view('gate.no-site');
         }
         $today = today_local();
-        $asked = (string) $request->query('date');
-        $day = preg_match('/^\d{4}-\d{2}-\d{2}$/', $asked) ? Carbon::parse($asked, $today->timezone)->startOfDay() : $today->copy();
-        $feedOk = $feed->refresh($day);
+        $day = $this->day($request);
+        // The page shows the copy at once; the browser then asks for a fresh one (see refresh()).
         $all = $list->day($day);
 
         $tab = (string) $request->query('tab', 'city');
@@ -55,7 +54,9 @@ class GateController extends Controller
             'day' => $day,
             'isToday' => $day->isSameDay($today),
             'feedOn' => $feed->enabled(),
-            'feedOk' => $feedOk,
+            'feedFailed' => $feed->failed($day),
+            'feedDue' => $feed->due($day),
+            'copiedAt' => $feed->copiedAt($day),
             'tab' => $tab,
             'tabs' => OrderFeed::TABS,
             'orders' => $orders,
@@ -70,6 +71,19 @@ class GateController extends Controller
             'away' => Visit::away()->latest('left_at')->get(),
             'recent' => Visit::where('site_id', $site->id)->where('updated_at', '>=', $today->copy()->utc())->latest('updated_at')->limit(15)->get(),
         ]);
+    }
+
+    public function refresh(Request $request, OrderFeed $feed)
+    {
+        return response()->json(['state' => $feed->refresh($this->day($request))]);
+    }
+
+    private function day(Request $request): Carbon
+    {
+        $today = today_local();
+        $asked = (string) $request->input('date');
+
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $asked) ? Carbon::parse($asked, $today->timezone)->startOfDay() : $today;
     }
 
     /** Carrier and plate typed on a row. */

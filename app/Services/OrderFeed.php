@@ -20,7 +20,7 @@ class OrderFeed
     private const COLUMNS = ['tab', 'section', 'code', 'town', 'carrier', 'plate', 'company', 'seller', 'picker', 'weight', 'pallets', 'parcels', 'proexo', 'timolo', 'document_no', 'note', 'route', 'address'];
 
     /** Do not ask the ERP again for this long. */
-    private const FRESH_SECONDS = 60;
+    private const FRESH_SECONDS = 90;
 
     public function __construct(private Erp $erp, private Settings $settings) {}
 
@@ -29,27 +29,51 @@ class OrderFeed
         return $this->erp->enabled();
     }
 
-    /** Refresh if due. False when the ERP did not answer. */
-    public function refresh(Carbon $day, bool $force = false): bool
+    /**
+     * Refresh if due. A slow ERP is asked once at a time, however many screens are waiting.
+     *
+     * @return 'ok'|'failed'|'busy'
+     */
+    public function refresh(Carbon $day, bool $force = false): string
     {
-        if (! $this->enabled()) {
-            return true;
+        if (! $this->enabled() || (! $force && ! $this->due($day))) {
+            return $this->failed($day) ? 'failed' : 'ok';
         }
-        $key = 'orders:'.$day->toDateString();
-        if (! $force && ($state = Cache::get($key)) !== null) {
-            return (bool) $state;
+        $lock = Cache::lock($this->key('lock', $day), 180);
+        if (! $lock->get()) {
+            return 'busy';
         }
         try {
             $this->import($day);
-            Cache::put($key, 1, self::FRESH_SECONDS);
 
-            return true;
+            return 'ok';
         } catch (RuntimeException $e) {
             report($e);
-            Cache::put($key, 0, self::FRESH_SECONDS);
+            Cache::put($this->key('failed', $day), true, now()->addDay());
 
-            return false;
+            return 'failed';
+        } finally {
+            Cache::put($this->key('asked', $day), true, self::FRESH_SECONDS);
+            $lock->release();
         }
+    }
+
+    /** Is it time to ask the ERP about this day again? */
+    public function due(Carbon $day): bool
+    {
+        return $this->enabled() && ! Cache::has($this->key('asked', $day));
+    }
+
+    /** Did the last attempt for this day fail? */
+    public function failed(Carbon $day): bool
+    {
+        return $this->enabled() && Cache::has($this->key('failed', $day));
+    }
+
+    /** When the copy on screen was taken. */
+    public function copiedAt(Carbon $day): ?string
+    {
+        return Cache::get($this->key('copied', $day));
     }
 
     /** @return int rows the ERP returned */
@@ -57,8 +81,20 @@ class OrderFeed
     {
         $date = $day->toDateString();
         $rows = $this->erp->select($this->erp->ordersQuery(), $this->erp->dayBounds($day));
+        // A broken connection can look like an empty answer. Never trade a day's rows for nothing.
+        if (! $rows && Order::where('day', $date)->exists()) {
+            throw new RuntimeException("The ERP returned no rows for {$date}, which had some. The copy was kept.");
+        }
+        $count = $this->store($date, $rows);
+        Cache::forget($this->key('failed', $day));
+        Cache::put($this->key('copied', $day), now()->toIso8601String(), now()->addMonth());
 
-        return $this->store($date, $rows);
+        return $count;
+    }
+
+    private function key(string $what, Carbon $day): string
+    {
+        return "orders:{$what}:{$day->toDateString()}";
     }
 
     /** Write one day's rows (column names as in docs/ERP.md), replacing what was there. */

@@ -1,3 +1,4 @@
+import './live';
 import Alpine from 'alpinejs';
 import collapse from '@alpinejs/collapse';
 import { send } from './http';

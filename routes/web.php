@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/me/data', [ProfileController::class, 'data'])->name('me.data');
 
     Route::get('/gate', [GateController::class, 'show'])->name('gate');
+    Route::post('/gate/refresh', [GateController::class, 'refresh'])->middleware('throttle:60,1')->name('gate.refresh');
 
     Route::middleware('role:guard,office,admin')->group(function () {
         Route::post('/gate/orders/{order}', [GateController::class, 'edit'])->name('gate.edit');

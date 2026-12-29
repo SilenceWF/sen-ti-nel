@@ -4,6 +4,7 @@
     @include('partials.head')
 </head>
 <body class="min-h-screen">
+    <div id="netbar" class="netbar print:hidden" aria-hidden="true" hidden></div>
     @php
         $me = auth()->user();
         $tabs = [['gate', __('gate.nav.gate'), 'gate*', 'truck']];
@@ -23,7 +24,7 @@
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
                     <button type="button" @click="open = !open" class="flex items-center gap-2 rounded-xl px-1.5 py-1 hover:bg-white/10" :aria-expanded="open">
                         <span class="avatar !bg-white/90 !text-[#3a1838]">{{ $me->initials() }}</span>
-                        <span class="hidden max-w-40 truncate text-sm font-bold lg:inline">{{ $me->name }}</span>
+                        <span class="hidden max-w-64 truncate text-sm font-bold lg:inline">{{ $me->name }}</span>
                     </button>
                     <div x-show="open" x-cloak x-transition.opacity class="absolute end-0 z-30 mt-2 w-60 rounded-2xl border border-line bg-surface p-2 text-ink shadow-xl">
                         <div class="px-3 py-2">
@@ -58,6 +59,7 @@
     <footer class="mx-auto max-w-[1600px] px-4 pb-10 text-sm text-muted sm:px-6">
         {{ setting('company.legal_name', setting('company.name')) }}@if (setting('company.frameworks')) · {{ loc(setting('company.frameworks')) }}@endif
         · <a class="underline" href="{{ route('privacy') }}">{{ __('ui.privacy.title') }}</a>
+        · <span translate="no">sen-ti-nel {{ config('app.version') }}</span>
     </footer>
     @stack('scripts')
 </body>
