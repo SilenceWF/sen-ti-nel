@@ -1,0 +1,2 @@
+# One entry per place with a gate. 'key' never changes; 'name' is what people see.
+- { key: main, name: "Main site" }

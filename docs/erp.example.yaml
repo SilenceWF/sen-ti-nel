@@ -1,0 +1,15 @@
+# Copy to storage/app/erp.yaml on the server and put your own query here. It names tables of your
+# ERP, so it lives on the server, not in git.
+#
+# One SELECT that returns the orders of a day. :from and :to are bound to the start and end of the
+# day. Give the columns these names; any you leave out stays empty on screen. Only "ref" is required.
+# Column names: ref, tab (city, agency or production), section (the heading the row sits under),
+# code, town, carrier, plate, company, seller, picker, weight, pallets, parcels, proexo, timolo,
+# document_no, note. No comments inside the query itself.
+orders: |
+  SELECT DocumentId AS ref, DeliveryTab AS tab, DocumentCode AS code, Town AS town,
+         Carrier AS carrier, Plate AS plate, CustomerName AS company, Seller AS seller,
+         Weight AS weight, Pallets AS pallets, Parcels AS parcels, DocumentNo AS document_no
+  FROM YourOrdersView
+  WHERE DeliveryDate BETWEEN :from AND :to
+  ORDER BY DocumentCode

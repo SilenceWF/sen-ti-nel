@@ -1,0 +1,11 @@
+name,email,role,departments,job_title,password
+Demo Admin,admin@helios-foods.example,admin,it*,IT,password
+Giorgos Gate,guard@helios-foods.example,guard,security,Security guard,password
+Maria Manager,viewer@helios-foods.example,viewer,management*,Operations manager,password
+Anna Auditor,auditor@helios-foods.example,auditor,management,Internal auditor,password
+Nikos North,guard1@helios-foods.example,guard,security,Security guard,password
+Sofia South,guard2@helios-foods.example,guard,security,Security guard,password
+Petros Port,guard3@helios-foods.example,guard,security,Security guard,password
+Eleni East,guard4@helios-foods.example,guard,security,Security guard,password
+Kostas Night,guard5@helios-foods.example,guard,security,Security guard,password
+Dimitra Day,guard6@helios-foods.example,guard,security,Security guard,password

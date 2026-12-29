@@ -1,0 +1,5 @@
+# One entry per place with a gate. 'key' never changes; 'name' is what people see.
+- { key: north, name: "North plant" }
+- { key: south, name: "South plant" }
+- { key: port, name: "Port warehouse" }
+- { key: east, name: "East depot" }
