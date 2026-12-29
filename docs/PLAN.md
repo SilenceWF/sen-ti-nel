@@ -11,7 +11,6 @@
 ## Next
 - Try the real query against the ERP with the read-only account and compare a few days with the old screen.
 - Visitors and company cars from the Hub (needs a signed read-only endpoint in mon-o-lith).
-- Hosting guide for nginx and PHP-FPM.
 - Which site an order belongs to, if the ERP knows.
 
 ## Continuing this work in another session

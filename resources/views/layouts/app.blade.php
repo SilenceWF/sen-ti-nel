@@ -12,11 +12,9 @@
         if ($me->hasRole('admin', 'auditor')) {
             $tabs[] = ['admin.index', __('ui.nav.admin'), 'admin.*', 'settings'];
         }
-        // The loading list is wide.
-        $width = request()->routeIs('gate', 'log') ? 'max-w-[1600px]' : 'max-w-[1100px]';
     @endphp
     <header class="bg-header text-white">
-        <div class="mx-auto flex {{ $width }} flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-3.5 sm:px-6">
+        <div class="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-3.5 sm:px-6">
             <a href="{{ route('home') }}" class="me-2 flex items-center">@include('partials.logo', ['size' => 'h-9'])</a>
 
             <div class="ms-auto flex items-center gap-2">
@@ -42,7 +40,7 @@
                 </div>
             </div>
         </div>
-        <nav class="mx-auto mt-3 flex {{ $width }} gap-1 overflow-x-auto px-4 sm:px-6" aria-label="{{ __('ui.nav.main') }}">
+        <nav class="mx-auto mt-3 flex max-w-[1600px] gap-1 overflow-x-auto px-4 sm:px-6" aria-label="{{ __('ui.nav.main') }}">
             @foreach ($tabs as [$route, $label, $pattern, $icon])
                 @php($on = request()->routeIs($pattern))
                 <a href="{{ route($route) }}" @class(['flex flex-none items-center gap-2 rounded-t-xl px-4 py-3 text-[15px] font-bold', 'bg-canvas text-ink' => $on, 'text-white/80 hover:text-white' => ! $on]) @if ($on) aria-current="page" @endif>
@@ -52,12 +50,12 @@
         </nav>
     </header>
 
-    <main class="mx-auto {{ $width }} px-4 py-6 sm:px-6 sm:py-8">
+    <main class="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8">
         @include('partials.flash')
         @yield('content')
     </main>
 
-    <footer class="mx-auto {{ $width }} px-4 pb-10 text-sm text-muted sm:px-6">
+    <footer class="mx-auto max-w-[1600px] px-4 pb-10 text-sm text-muted sm:px-6">
         {{ setting('company.legal_name', setting('company.name')) }}@if (setting('company.frameworks')) · {{ loc(setting('company.frameworks')) }}@endif
         · <a class="underline" href="{{ route('privacy') }}">{{ __('ui.privacy.title') }}</a>
     </footer>

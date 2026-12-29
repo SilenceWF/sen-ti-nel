@@ -21,7 +21,7 @@ class LogController extends Controller
     public function onSite(Request $request)
     {
         $user = $request->user();
-        $sites = $user->seesAllSites() ? Site::active()->get() : Site::whereKey($user->site_id)->get();
+        $sites = $user->seesAllSites() ? Site::active()->get() : collect([Site::workedBy($user, $request)])->filter();
         $visits = Visit::onSite()->whereIn('site_id', $sites->pluck('id'))->orderBy('arrived_at')->get()->groupBy('site_id');
 
         return view('log.onsite', [
@@ -82,7 +82,7 @@ class LogController extends Controller
         $today = today_local()->toDateString();
         $filters = [
             'from' => $v['from'] ?? $today, 'to' => $v['to'] ?? $today,
-            'site' => $user->seesAllSites() ? ($v['site'] ?? null) : $user->site_id,
+            'site' => $user->seesAllSites() ? ($v['site'] ?? null) : Site::workedBy($user, $request)?->id,
             'kind' => $v['kind'] ?? null, 'q' => trim((string) ($v['q'] ?? '')),
         ];
         $zone = setting('timezone', 'Europe/Athens');
@@ -91,7 +91,7 @@ class LogController extends Controller
 
         $query = Visit::with('site', 'arrivedBy', 'leftBy')
             ->where(fn ($q) => $q->whereBetween('arrived_at', [$from, $to])->orWhereBetween('left_at', [$from, $to]))
-            // A guard without a site of their own sees nothing rather than everything.
+            // A guard reads one gate; with none at all, nothing rather than everything.
             ->when(! $user->seesAllSites() || $filters['site'], fn ($q) => $q->where('site_id', $filters['site'] ?? 0))
             ->when($filters['kind'], fn ($q, $kind) => $q->where('kind', $kind))
             ->when($filters['q'] !== '', fn ($q) => $q->where(function ($q) use ($filters) {

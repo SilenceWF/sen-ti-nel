@@ -42,7 +42,7 @@ Demo sign-ins (password `password`): `guard@`, `viewer@`, `auditor@`, `admin@hel
 ## Your company
 
 Copy `packs/_skeleton`, fill it in and install it ([docs/PACK_GUIDE.md](docs/PACK_GUIDE.md)).
-Connect the order list: [docs/ERP.md](docs/ERP.md). Personal data: [docs/PRIVACY.md](docs/PRIVACY.md).
+Connect the order list: [docs/ERP.md](docs/ERP.md). Server: [docs/HOSTING_UBUNTU.md](docs/HOSTING_UBUNTU.md). Personal data: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 The server's scheduler must run (`php artisan schedule:run` every minute) for retention and directory sync.
 

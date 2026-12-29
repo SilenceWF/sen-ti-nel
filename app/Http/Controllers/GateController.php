@@ -144,16 +144,12 @@ class GateController extends Controller
     /** A guard tied to a site has that one; others choose, and the choice is remembered. */
     private function site(Request $request): ?Site
     {
-        if ($id = $request->user()->site_id) {
-            return Site::find($id);
-        }
-        if ($request->filled('site') && ($site = Site::active()->find($request->input('site')))) {
-            $request->session()->put('gate_site', $site->id);
-
-            return $site;
+        $user = $request->user();
+        if (! $user->site_id && $request->filled('site') && Site::active()->whereKey($request->input('site'))->exists()) {
+            $request->session()->put('gate_site', (int) $request->input('site'));
         }
 
-        return Site::active()->find($request->session()->get('gate_site')) ?? Site::active()->first();
+        return Site::workedBy($user, $request);
     }
 
     private function back(Request $request)

@@ -125,6 +125,16 @@ class GateTest extends TestCase
         }
     }
 
+    public function test_a_guard_without_a_fixed_gate_reads_the_one_they_chose(): void
+    {
+        $this->person('guard')->update(['site_id' => null]);
+        $this->actingAs($this->person('guard'))->get('/gate?site='.$this->site('south')->id)->assertOk();
+        $this->record(['plate' => 'ABC-6000']);
+
+        $this->actingAs($this->person('guard'))->get('/on-site')->assertOk()->assertSee('ABC-6000');
+        $this->actingAs($this->person('guard'))->get('/log')->assertOk()->assertSee('ABC-6000');
+    }
+
     public function test_old_entries_lose_their_personal_data(): void
     {
         $this->record(['plate' => 'ABC-5000', 'name' => 'Test Person', 'company' => 'Some Co']);
