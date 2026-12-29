@@ -33,8 +33,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::get('/me/data', [ProfileController::class, 'data'])->name('me.data');
 
+    Route::get('/gate', [GateController::class, 'show'])->name('gate');
+
+    Route::middleware('role:guard,office,admin')->group(function () {
+        Route::post('/gate/orders/{order}', [GateController::class, 'edit'])->name('gate.edit');
+        Route::post('/gate/production', [GateController::class, 'production'])->name('gate.production');
+        Route::post('/gate/production/{productionOrder}/done', [GateController::class, 'productionDone'])->name('gate.production.done');
+    });
+
     Route::middleware('role:guard,admin')->group(function () {
-        Route::get('/gate', [GateController::class, 'show'])->name('gate');
         Route::post('/gate', [GateController::class, 'record'])->name('gate.record');
         Route::post('/gate/{visit}/close', [GateController::class, 'close'])->name('gate.close');
         Route::post('/gate/{visit}/cancel', [GateController::class, 'cancel'])->name('gate.cancel');
@@ -44,7 +51,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/on-site', [LogController::class, 'onSite'])->name('onsite');
     Route::get('/log', [LogController::class, 'index'])->name('log');
     Route::get('/log/export.{format}', [LogController::class, 'export'])->whereIn('format', ['xlsx', 'pdf'])
-        ->middleware(['role:viewer,auditor,admin', 'throttle:20,1'])->name('log.export');
+        ->middleware(['role:office,viewer,auditor,admin', 'throttle:20,1'])->name('log.export');
 
     // Admins and auditors read; only admins change.
     Route::prefix('admin')->name('admin.')->middleware('role:admin,auditor')->group(function () {

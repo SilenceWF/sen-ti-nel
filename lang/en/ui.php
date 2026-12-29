@@ -28,6 +28,7 @@ return [
     'details' => 'Details',
     'roles' => [
         'guard' => 'Security guard',
+        'office' => 'Office (loading list)',
         'viewer' => 'Reader (management)',
         'auditor' => 'Auditor',
         'admin' => 'Administrator',

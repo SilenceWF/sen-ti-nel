@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use PDO;
@@ -133,6 +134,19 @@ class Erp
             'options' => $driver === 'sqlsrv' ? [] : [PDO::ATTR_TIMEOUT => (int) $c['timeout']],
             'trust_server_certificate' => true, 'encrypt' => 'yes', 'login_timeout' => (int) $c['timeout'],
         ];
+    }
+
+    /**
+     * Start and end of a day, bound to :from and :to. SQL Server reads "2027-01-15" as year-day-month
+     * under a Greek login, so it gets the one form it never misreads.
+     *
+     * @return array{from: string, to: string}
+     */
+    public function dayBounds(Carbon $day): array
+    {
+        $date = $day->format(in_array(config('erp.driver'), ['dblib', 'sqlsrv'], true) ? 'Ymd' : 'Y-m-d');
+
+        return ['from' => $date.' 00:00:00', 'to' => $date.' 23:59:59'];
     }
 
     /** Text as the ERP stores it, made UTF-8 (Greek code page if need be). */

@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\OrderEdit;
+use App\Models\ProductionOrder;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +37,8 @@ class Privacy
                 'order_code' => null, 'order_id' => null, 'cancel_reason' => null, 'anonymised_at' => now(),
             ]),
             'orders' => Order::where('day', '<', $before->toDateString())->delete(),
+            'order_edits' => OrderEdit::where('updated_at', '<', $before)->delete(),
+            'production' => ProductionOrder::where('done_at', '<', $before)->delete(),
         ];
         if (array_sum($counts)) {
             Audit::log('privacy.pruned', null, $counts);

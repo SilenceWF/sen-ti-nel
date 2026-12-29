@@ -4,6 +4,7 @@
     <span class="tag">{{ __('gate.kinds.'.$v->kind) }}</span>
     <span class="text-sm text-muted">{{ collect([$v->plate ? $v->name : null, $v->company, $v->order_code, $v->reason])->filter()->implode(' · ') }}</span>
     <span class="ms-auto text-sm tabular-nums text-muted">{{ local_dt($v->left_at ?: $v->arrived_at, 'd/m H:i') }}</span>
+    @if ($canGate)
     <form method="POST" action="{{ route('gate.close', $v) }}">
         @csrf<input type="hidden" name="tab" value="{{ $tab }}">
         <button class="btn-primary btn-sm">{{ __($v->left_at ? 'gate.returned' : 'gate.left') }}</button>
@@ -14,4 +15,5 @@
         <input class="field" name="cancel_reason" required maxlength="200" placeholder="{{ __('gate.cancel_why') }}" aria-label="{{ __('gate.cancel_why') }}">
         <button class="btn btn-sm">{{ __('gate.cancel_entry') }}</button>
     </form>
+    @endif
 </li>

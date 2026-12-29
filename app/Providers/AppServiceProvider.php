@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Mail\GraphTransport;
 use App\Models\Department;
+use App\Models\Order;
+use App\Models\ProductionOrder;
 use App\Models\Site;
 use App\Models\User;
 use App\Models\Visit;
@@ -33,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'user' => User::class,
             'department' => Department::class,
+            'order' => Order::class,
+            'production' => ProductionOrder::class,
             'visit' => Visit::class,
             'site' => Site::class,
         ]);

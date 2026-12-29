@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\ProductionOrder;
 use App\Support\Plate;
 use App\Support\Settings;
 use Illuminate\Support\Carbon;
@@ -13,9 +14,10 @@ use RuntimeException;
 /** Copies a day's orders from the ERP. The last good copy stays when the ERP does not answer. */
 class OrderFeed
 {
-    public const TABS = ['city', 'agency', 'production'];
+    /** Screens; rows of other tabs (our own warehouses) show only under "all". */
+    public const TABS = ['city', 'agency', 'production', 'all'];
 
-    private const COLUMNS = ['tab', 'section', 'code', 'town', 'carrier', 'plate', 'company', 'seller', 'picker', 'weight', 'pallets', 'parcels', 'proexo', 'timolo', 'document_no', 'note'];
+    private const COLUMNS = ['tab', 'section', 'code', 'town', 'carrier', 'plate', 'company', 'seller', 'picker', 'weight', 'pallets', 'parcels', 'proexo', 'timolo', 'document_no', 'note', 'route', 'address'];
 
     /** Do not ask the ERP again for this long. */
     private const FRESH_SECONDS = 60;
@@ -54,7 +56,7 @@ class OrderFeed
     public function import(Carbon $day): int
     {
         $date = $day->toDateString();
-        $rows = $this->erp->select($this->erp->ordersQuery(), ['from' => $date.' 00:00:00', 'to' => $date.' 23:59:59']);
+        $rows = $this->erp->select($this->erp->ordersQuery(), $this->erp->dayBounds($day));
 
         return $this->store($date, $rows);
     }
@@ -77,9 +79,14 @@ class OrderFeed
                 $values['tab'] = mb_strtolower($values['tab']);
                 $values['plate'] = Plate::clean($values['plate']);
                 $values['plate_key'] = Plate::key($values['plate']);
+                $values['timolo'] = in_array($values['timolo'], ['', '0'], true) ? '' : '1';
+                $values['proexo'] = in_array($values['proexo'], ['', '0'], true) ? '' : '1';
+                $values['doc_today'] = (bool) (int) $this->erp->clean($row['doc_today'] ?? '');
                 Order::updateOrCreate(['day' => $date, 'ref' => $ref], $values);
                 $seen[] = $ref;
             }
+            // Invoiced: production is over.
+            ProductionOrder::open()->whereIn('ref', Order::where('day', $date)->where('timolo', '1')->pluck('ref'))->update(['done_at' => now()]);
             // Gone from the ERP: remove, unless a guard already recorded something on it.
             Order::where('day', $date)->whereNotIn('ref', $seen)->whereDoesntHave('visits')->delete();
         });

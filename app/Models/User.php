@@ -15,10 +15,11 @@ class User extends Authenticatable implements HasLocalePreference
     use HasFactory, Notifiable;
 
     /**
-     * guard: records at the gate of their site. viewer: reads every site. auditor: reads everything,
+     * guard: records at the gate of their site. office: fills in the loading list (carrier, plate,
+     * production) from any department. viewer: reads every site. auditor: reads everything,
      * the audit trail included, and changes nothing. admin: sets up the app and may do all of it.
      */
-    public const ROLES = ['guard', 'viewer', 'auditor', 'admin'];
+    public const ROLES = ['guard', 'office', 'viewer', 'auditor', 'admin'];
 
     public const THEMES = ['system', 'light', 'dark'];
 
@@ -78,10 +79,16 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->hasRole('guard', 'admin');
     }
 
+    /** May change the loading list. */
+    public function editsLoadings(): bool
+    {
+        return $this->hasRole('guard', 'office', 'admin');
+    }
+
     /** Reads the log of every site. */
     public function seesAllSites(): bool
     {
-        return $this->hasRole('viewer', 'auditor', 'admin');
+        return $this->hasRole('office', 'viewer', 'auditor', 'admin');
     }
 
     public function site(): BelongsTo

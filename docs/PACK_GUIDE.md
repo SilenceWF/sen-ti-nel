@@ -10,7 +10,10 @@ Start from `packs/_skeleton`; `packs/demo` is a filled-in fictional example.
 | `departments.yaml` | departments people belong to |
 | `people.csv` | first accounts: `name,email,role,departments,job_title,password` |
 
-Roles: `guard`, `viewer`, `auditor`, `admin`. Retention keys: `visit_months` (default 12),
+Under `company:`, `loading_title` and `loading_footer` are printed above and below the loading list
+(a text, or one per language).
+
+Roles: `guard`, `office`, `viewer`, `auditor`, `admin`. Retention keys: `visit_months` (default 12),
 `notification_days` (90).
 
 Install: `php artisan pack:install /path/to/pack`, or upload a zip in Admin → Settings.

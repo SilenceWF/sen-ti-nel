@@ -44,3 +44,16 @@ Alpine.data('themeToggle', (url, signedIn) => ({
 
 window.Alpine = Alpine;
 Alpine.start();
+
+// Put text on the clipboard, also where the newer API is not allowed (plain http).
+window.copyText = (text) => {
+    if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+    }
+    const box = document.createElement('textarea');
+    box.value = text;
+    document.body.appendChild(box);
+    box.select();
+    document.execCommand('copy');
+    box.remove();
+};

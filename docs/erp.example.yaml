@@ -5,7 +5,10 @@
 # day. Give the columns these names; any you leave out stays empty on screen. Only "ref" is required.
 # Column names: ref, tab (city, agency or production), section (the heading the row sits under),
 # code, town, carrier, plate, company, seller, picker, weight, pallets, parcels, proexo, timolo,
-# document_no, note. No comments inside the query itself.
+# document_no, note, route, address, doc_today (1 when it has a delivery note of that day).
+# timolo is 1 when invoiced, proexo 1 when paid in advance. tab "depot" shows only under all notes.
+# section may be: earlier, other_day, open, or any text of your own.
+# No comments inside the query itself.
 orders: |
   SELECT DocumentId AS ref, DeliveryTab AS tab, DocumentCode AS code, Town AS town,
          Carrier AS carrier, Plate AS plate, CustomerName AS company, Seller AS seller,

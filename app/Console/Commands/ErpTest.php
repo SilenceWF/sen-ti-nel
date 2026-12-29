@@ -20,9 +20,10 @@ class ErpTest extends Command
 
             return self::FAILURE;
         }
-        $date = Carbon::parse($this->argument('date') ?? today_local())->toDateString();
+        $day = Carbon::parse($this->argument('date') ?? today_local());
+        $date = $day->toDateString();
         try {
-            $rows = $erp->select($erp->ordersQuery(), ['from' => $date.' 00:00:00', 'to' => $date.' 23:59:59'], true);
+            $rows = $erp->select($erp->ordersQuery(), $erp->dayBounds($day), true);
         } catch (RuntimeException $e) {
             $this->error($e->getMessage());
 

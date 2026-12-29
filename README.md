@@ -15,6 +15,7 @@ Guards record at the gate; security, auditors and management read. [Ελληνι
 | Role | May |
 | --- | --- |
 | Guard | record at the gate of their site and read that site's log |
+| Office | fill in carriers, plates and production, read every site, export |
 | Reader | read every site and export |
 | Auditor | the same, plus the audit log |
 | Administrator | everything, plus users, sites and settings |

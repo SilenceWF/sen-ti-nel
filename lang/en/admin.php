@@ -26,6 +26,7 @@ return [
         'not_yourself' => 'You cannot remove your own admin role or deactivate yourself.',
         'role_hints' => [
             'guard' => 'records at the gate of their site.',
+            'office' => 'fills in carriers, plates and production; reads the log.',
             'viewer' => 'reads every site, records nothing.',
             'auditor' => 'reads everything including the audit log, changes nothing.',
             'admin' => 'sets up the app, and may do all of the above.',

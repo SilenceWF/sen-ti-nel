@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\AuditLog;
 use App\Models\Order;
+use App\Models\ProductionOrder;
 use App\Models\Visit;
 use App\Services\Audit;
+use App\Services\OrderFeed;
 use App\Support\Plate;
 use Tests\TestCase;
 
@@ -97,7 +99,7 @@ class GateTest extends TestCase
         $visit = Visit::sole();
 
         $this->record(['plate' => 'ABC-4001'], 'viewer')->assertForbidden();
-        $this->actingAs($this->person('viewer'))->get('/gate')->assertForbidden();
+        $this->actingAs($this->person('viewer'))->get('/gate')->assertOk()->assertDontSee('name="direction"', false);
         foreach (['viewer', 'auditor'] as $who) {
             $this->actingAs($this->person($who))->get('/log')->assertOk()->assertSee('ABC-4000');
             $this->actingAs($this->person($who))->get('/on-site')->assertOk()->assertSee('ABC-4000');
@@ -134,5 +136,33 @@ class GateTest extends TestCase
         $this->assertNull($visit->name);
         $this->assertNull($visit->company);
         $this->assertNotNull($visit->arrived_at);
+    }
+
+    public function test_the_office_fills_in_the_list_without_recording_at_the_gate(): void
+    {
+        $this->artisan('demo:orders')->assertSuccessful();
+        $this->person('viewer')->update(['role' => 'office']);
+        $order = Order::where('code', 'DEMO-1002')->firstOrFail();
+
+        $this->actingAs($this->person('viewer'))->post("/gate/orders/{$order->id}", ['carrier' => 'Other Haul', 'plate' => 'kkk 1'])->assertSessionHasNoErrors();
+        $this->actingAs($this->person('viewer'))->get('/gate')->assertOk()->assertSee('Other Haul')->assertSee('KKK 1');
+        $this->record(['plate' => 'KKK 1'], 'viewer')->assertForbidden();
+
+        // A new copy from the ERP does not wipe what was typed.
+        $this->artisan('demo:orders');
+        $this->actingAs($this->person('viewer'))->get('/gate')->assertSee('Other Haul');
+    }
+
+    public function test_an_order_in_production_leaves_the_list_until_it_is_invoiced(): void
+    {
+        $this->artisan('demo:orders');
+        $order = Order::where('code', 'DEMO-1002')->firstOrFail();
+
+        $this->actingAs($this->person('guard'))->post('/gate/production', ['orders' => [$order->id]])->assertSessionHasNoErrors();
+        $this->actingAs($this->person('guard'))->get('/gate?tab=city')->assertDontSee('DEMO-1002');
+        $this->actingAs($this->person('guard'))->get('/gate?tab=production')->assertSee('DEMO-1002');
+
+        app(OrderFeed::class)->store(today_local()->toDateString(), [['ref' => $order->ref, 'code' => 'DEMO-1002', 'tab' => 'city', 'timolo' => 1]]);
+        $this->assertSame(0, ProductionOrder::open()->count());
     }
 }

@@ -6,10 +6,7 @@
 <body class="min-h-screen">
     @php
         $me = auth()->user();
-        $tabs = [];
-        if ($me->worksAtGate()) {
-            $tabs[] = ['gate', __('gate.nav.gate'), 'gate*', 'truck'];
-        }
+        $tabs = [['gate', __('gate.nav.gate'), 'gate*', 'truck']];
         $tabs[] = ['onsite', __('gate.nav.onsite'), 'onsite', 'map-pin'];
         $tabs[] = ['log', __('gate.nav.log'), 'log*', 'scroll-text'];
         if ($me->hasRole('admin', 'auditor')) {

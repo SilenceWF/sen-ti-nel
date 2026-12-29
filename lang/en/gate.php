@@ -33,6 +33,7 @@ return [
         'proexo' => 'PROEKSO',
         'timolo' => 'TIMOLO',
         'document' => 'Document no.',
+        'days' => 'Days in production',
     ],
     'fields' => [
         'site' => 'Site',
@@ -72,6 +73,7 @@ return [
         'in' => ':what: in.',
         'out' => ':what: out.',
         'cancelled' => 'Entry struck out.',
+        'production' => '{0} Nothing to add.|{1} 1 order moved to production.|[2,*] :n orders moved to production.',
     ],
     'errors' => [
         'plate' => 'Type the number plate.',
@@ -86,5 +88,22 @@ return [
         'all_sites' => 'All sites',
         'search' => 'Plate, company, name or order',
         'empty' => 'Nothing here.',
+    ],
+    'date' => 'Date',
+    'filter' => 'Route filter',
+    'no_filter' => 'No filter',
+    'no_route' => 'No route',
+    'copy_open' => 'Copy unexecuted',
+    'copied' => 'Copied',
+    'print' => 'Print',
+    'address' => 'Show address',
+    'invoiced' => 'Invoiced',
+    'sections' => [
+        'earlier' => 'Invoiced this day, ordered earlier',
+        'other_day' => 'Invoiced on another day',
+        'open' => 'Unexecuted orders',
+        'group_depot' => 'Our warehouses',
+        'group_city' => 'Customer premises',
+        'group_agency' => 'Freight agencies',
     ],
 ];

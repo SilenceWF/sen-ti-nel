@@ -253,3 +253,9 @@
 @utility prose-app {
     @apply text-[15px] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere];
 }
+
+@media print {
+    @page { size: A4 landscape; margin: 8mm; }
+    header, footer { display: none !important; }
+    main { max-width: none !important; padding: 0 !important; }
+}
