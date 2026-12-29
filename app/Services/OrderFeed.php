@@ -81,6 +81,8 @@ class OrderFeed
                 $values['plate_key'] = Plate::key($values['plate']);
                 $values['timolo'] = in_array($values['timolo'], ['', '0'], true) ? '' : '1';
                 $values['proexo'] = in_array($values['proexo'], ['', '0'], true) ? '' : '1';
+                // "44.700kg" as the ERP's decimals give it → "44.7kg".
+                $values['weight'] = preg_replace('/(?:(\.\d*?[1-9])0+|\.0+)(?=\D*$)/', '$1', $values['weight']);
                 $values['doc_today'] = (bool) (int) $this->erp->clean($row['doc_today'] ?? '');
                 Order::updateOrCreate(['day' => $date, 'ref' => $ref], $values);
                 $seen[] = $ref;

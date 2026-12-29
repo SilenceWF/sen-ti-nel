@@ -50,6 +50,13 @@ class OrderFeedTest extends TestCase
         $this->assertSame(1, Order::count());
     }
 
+    public function test_weights_lose_their_trailing_zeros(): void
+    {
+        app(OrderFeed::class)->store('2027-01-15', [['ref' => 'a', 'weight' => '44.700kg'], ['ref' => 'b', 'weight' => '150.000kg'], ['ref' => 'c', 'weight' => '100kg']]);
+
+        $this->assertSame(['44.7kg', '150kg', '100kg'], Order::orderBy('ref')->pluck('weight')->all());
+    }
+
     public function test_only_a_single_day_filtered_select_is_accepted(): void
     {
         $erp = app(Erp::class);

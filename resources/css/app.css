@@ -259,3 +259,13 @@
     header, footer { display: none !important; }
     main { max-width: none !important; padding: 0 !important; }
 }
+
+/* The loading list has many columns: tight enough to show them all without scrolling sideways. */
+.table-clean.table-fit { width: 100%; font-size: 0.75rem; }
+.table-clean.table-fit th,
+.table-clean.table-fit td { padding: 0.3rem 0.3rem; }
+.table-clean.table-fit th { font-size: 0.6875rem; hyphens: manual; }
+.table-clean.table-fit .field { min-height: 0; padding: 0.3rem 0.4rem; font-size: 0.75rem; border-radius: 0.5rem; }
+.table-clean.table-fit .btn,
+.table-clean.table-fit .btn-primary,
+.table-clean.table-fit .btn-ghost { min-height: 0; padding: 0.3rem 0.45rem; font-size: 0.75rem; }

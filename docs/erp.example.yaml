@@ -6,7 +6,8 @@
 # Column names: ref, tab (city, agency or production), section (the heading the row sits under),
 # code, town, carrier, plate, company, seller, picker, weight, pallets, parcels, proexo, timolo,
 # document_no, note, route, address, doc_today (1 when it has a delivery note of that day).
-# timolo is 1 when invoiced, proexo 1 when paid in advance. tab "depot" shows only under all notes.
+# timolo is 1 when invoiced, proexo 1 when paid in advance. tab "depot", "note_city" and
+# "note_agency" show only under all notes.
 # section may be: earlier, other_day, open, or any text of your own.
 # No comments inside the query itself.
 orders: |

@@ -51,7 +51,7 @@
 @else
     @php($columns = ['aa', 'code', 'town', 'carrier', 'plate', 'company', 'seller', 'picker', 'weight', 'pallets', 'parcels', 'proexo', 'timolo', 'document'])
     @php($columns = $tab === 'all' ? $columns : array_values(array_diff($columns, ['picker'])))
-    <table class="table-clean text-sm print:text-[9px]">
+    <table class="table-clean table-fit print:text-[9px]">
         <thead><tr>@foreach ($columns as $h)<th>{{ $h === 'town' && $tab === 'city' ? __('gate.columns.route') : __('gate.columns.'.$h) }}</th>@endforeach</tr></thead>
         <tbody>
             @php($section = '')
@@ -66,20 +66,20 @@
                     <td class="tabular-nums whitespace-nowrap">
                         @if ($canEdit)<input type="checkbox" name="orders[]" value="{{ $o->id }}" form="to-production" class="me-1 accent-[var(--brand)] print:hidden" aria-label="{{ $o->code }}">@endif{{ $loop->iteration }}
                     </td>
-                    <td class="whitespace-nowrap">{{ $o->code }}@if ($o->note)<span title="{{ $o->note }}" class="ms-1 inline-block align-middle text-ok">{!! icon_svg('message-square-text', 'size-4') !!}</span><span class="sr-only">{{ $o->note }}</span>@endif</td>
+                    <td>{{ $o->code }}@if ($o->note)<span title="{{ $o->note }}" class="ms-1 inline-block align-middle text-ok">{!! icon_svg('message-square-text', 'size-4') !!}</span><span class="sr-only">{{ $o->note }}</span>@endif</td>
                     <td title="{{ $o->town }}">{{ $tab === 'city' ? $o->route : $o->town }}</td>
                     <td>
                         @if ($canEdit)
-                            <input form="{{ $form }}" name="carrier" value="{{ $o->carrier }}" class="field !w-40 !py-1 print:!border-0 print:!p-0" maxlength="120" aria-label="{{ __('gate.columns.carrier') }} {{ $o->code }}">
+                            <input form="{{ $form }}" name="carrier" value="{{ $o->carrier }}" class="field !min-w-40 print:!border-0 print:!p-0" maxlength="120" aria-label="{{ __('gate.columns.carrier') }} {{ $o->code }}">
                         @else{{ $o->carrier }}@endif
                     </td>
                     <td class="whitespace-nowrap">
                         @if ($canEdit)
-                            <form id="{{ $form }}" method="POST" action="{{ route('gate.edit', $o) }}" class="flex gap-1">
+                            <form id="{{ $form }}" method="POST" action="{{ route('gate.edit', $o) }}" class="flex items-center gap-0.5">
                                 @csrf
                                 <input type="hidden" name="tab" value="{{ $tab }}"><input type="hidden" name="date" value="{{ $query['date'] }}">
                                 <input type="hidden" name="route" value="{{ $route }}"><input type="hidden" name="order_id" value="{{ $o->id }}">
-                                <input name="plate" value="{{ $o->plate ?: $last?->plate }}" class="field !w-28 !py-1 font-mono uppercase print:!border-0 print:!p-0" maxlength="40" autocomplete="off" aria-label="{{ __('gate.fields.plate') }} {{ $o->code }}">
+                                <input name="plate" value="{{ $o->plate ?: $last?->plate }}" class="field !w-24 font-mono uppercase print:!border-0 print:!p-0" maxlength="40" autocomplete="off" aria-label="{{ __('gate.fields.plate') }} {{ $o->code }}">
                                 <button class="btn-ghost btn-sm print:hidden" title="{{ __('ui.save') }}" aria-label="{{ __('ui.save') }} {{ $o->code }}">{!! icon_svg('check', 'size-4') !!}</button>
                                 @if ($canGate && ! $last)
                                     <button class="btn-primary btn-sm print:hidden" formaction="{{ route('gate.record') }}" name="direction" value="in">{{ __('gate.arrived') }}</button>

@@ -36,8 +36,8 @@ class LoadingList
         if ($tab === 'all') {
             // Everything with a delivery note of that day, grouped by where it goes.
             return $orders->where('doc_today', true)
-                ->sortBy(fn (Order $o) => sprintf('%d %s', self::GROUPS[$o->tab] ?? 3, $o->company))
-                ->each(fn (Order $o) => $o->section = 'group_'.$o->tab)->values();
+                ->each(fn (Order $o) => $o->section = 'group_'.str_replace('note_', '', $o->tab))
+                ->sortBy(fn (Order $o) => sprintf('%d %s', self::GROUPS[str_replace('note_', '', $o->tab)] ?? 3, $o->company))->values();
         }
         $inProduction = ProductionOrder::open()->pluck('ref')->flip();
 
